@@ -1687,13 +1687,13 @@ class JointGrid(_BaseGrid):
     def __init__(
         self, data=None, *,
         x=None, y=None, hue=None,
-        height=6, ratio=5, space=.2,
+        height=6, ratio=5, space=.2, figure=None,
         palette=None, hue_order=None, hue_norm=None,
         dropna=False, xlim=None, ylim=None, marginal_ticks=False,
     ):
 
         # Set up the subplot grid
-        f = plt.figure(figsize=(height, height))
+        f = figure or plt.figure(figsize=(height, height))
         gs = plt.GridSpec(ratio + 1, ratio + 1)
 
         ax_joint = f.add_subplot(gs[1:, :-1])
@@ -1763,8 +1763,11 @@ class JointGrid(_BaseGrid):
         for axes in [ax_marg_x, ax_marg_y]:
             for axis in [axes.xaxis, axes.yaxis]:
                 axis.label.set_visible(False)
-        f.tight_layout()
-        f.subplots_adjust(hspace=space, wspace=space)
+        if not isinstance(f, mpl.figure.SubFigure):
+            f.tight_layout()
+        layout_engine = f.get_layout_engine()
+        if layout_engine is None or isinstance(layout_engine, mpl.layout_engine.TightLayoutEngine):
+            f.subplots_adjust(hspace=space, wspace=space)
 
     def _inject_kwargs(self, func, kws, params):
         """Add params to kws if they are accepted by func."""
@@ -2186,6 +2189,7 @@ def jointplot(
     height=6, ratio=5, space=.2, dropna=False, xlim=None, ylim=None,
     color=None, palette=None, hue_order=None, hue_norm=None, marginal_ticks=False,
     joint_kws=None, marginal_kws=None,
+    figure=None,
     **kwargs
 ):
     # Avoid circular imports
@@ -2243,7 +2247,7 @@ def jointplot(
     grid = JointGrid(
         data=data, x=x, y=y, hue=hue,
         palette=palette, hue_order=hue_order, hue_norm=hue_norm,
-        dropna=dropna, height=height, ratio=ratio, space=space,
+        dropna=dropna, height=height, ratio=ratio, space=space, figure=figure,
         xlim=xlim, ylim=ylim, marginal_ticks=marginal_ticks,
     )
 
